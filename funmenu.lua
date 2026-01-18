@@ -1,9 +1,102 @@
+-- ==========================================
+--   МУЛЬТИЯЗЫЧНОСТЬ + АВТОСОХРАНЕНИЕ ЯЗЫКА
+-- ==========================================
+
+local Languages = {
+    ru = {
+        WindowName = "🌟 FUN MENU 🌟",
+        LoadingTitle = "Fun Place",
+        LoadingSubtitle = "by Loshok",
+        Combat = "Бой",
+        Movement = "Движение",
+        Visuals = "Визуалы",
+        ESP = "ESP",
+        Extra = "Дополнительно",
+        WalkSpeed = "Скорость ходьбы",
+        Noclip = "Noclip",
+        InfiniteJump = "Бесконечный прыжок",
+        Aimbot = "Аимбот",
+        BigHitboxes = "Большие хитбоксы",
+        Chams = "Chams",
+        Box = "Бокс",
+        Tracers = "Трейсеры",
+        Skeleton = "Скелет",
+        Names = "Имена",
+        Health = "Здоровье",
+        Distance = "Дистанция",
+        HeldItem = "В руках",
+        DisableScript = "Отключить скрипт ⚠️",
+        Language = "Язык",
+        LanguageSelect = "Выберите язык",
+        FOVCircle = "FOV Круг",
+        ChamsFill = "Заполнение Chams",
+        ChamsOutline = "Обводка Chams",
+        ESPColors = "Цвета ESP",
+        BoxColor = "Бокс",
+        TracersColor = "Трейсеры",
+        SkeletonColor = "Скелет",
+        TextInfo = "Текст (Имя/ХП/Дист/В руках)",
+        Smoothness = "Плавность (0 = мгновенно)",
+        FOVSize = "Размер FOV",
+        BigHitboxesSize = "Размер",
+        OnlyEnemies = "Только враги",
+        FOVCircleToggle = "FOV круг"
+    },
+    en = {
+        WindowName = "🌟 FUN MENU 🌟",
+        LoadingTitle = "Fun Place",
+        LoadingSubtitle = "by Loshok",
+        Combat = "Combat",
+        Movement = "Movement",
+        Visuals = "Visuals",
+        ESP = "ESP",
+        Extra = "Extra",
+        WalkSpeed = "Walk Speed",
+        Noclip = "Noclip",
+        InfiniteJump = "Infinite Jump",
+        Aimbot = "Aimbot",
+        BigHitboxes = "Big Hitboxes",
+        Chams = "Chams",
+        Box = "Box",
+        Tracers = "Tracers",
+        Skeleton = "Skeleton",
+        Names = "Names",
+        Health = "Health",
+        Distance = "Distance",
+        HeldItem = "Held Item",
+        DisableScript = "Disable Script ⚠️",
+        Language = "Language",
+        LanguageSelect = "Choose Language",
+        FOVCircle = "FOV Circle",
+        ChamsFill = "Chams Fill",
+        ChamsOutline = "Chams Outline",
+        ESPColors = "ESP Colors",
+        BoxColor = "Box",
+        TracersColor = "Tracers",
+        SkeletonColor = "Skeleton",
+        TextInfo = "Text Info (Name/HP/Dist/Held)",
+        Smoothness = "Smoothness (0 = instant)",
+        FOVSize = "FOV Size",
+        BigHitboxesSize = "Size",
+        OnlyEnemies = "Enemies Only",
+        FOVCircleToggle = "FOV Circle"
+    }
+}
+
+-- Загружаем сохранённый язык (по умолчанию русский)
+local savedLang = Rayfield:GetConfiguration("SelectedLanguage") or "ru"
+local L = Languages[savedLang]
+
+-- ==========================================
+--   ОСНОВНОЕ МЕНЮ
+-- ==========================================
+
 local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
 
 local Window = Rayfield:CreateWindow({
-    Name = "🌟 FUN MENU 🌟",
-    LoadingTitle = "Fun Place",
-    LoadingSubtitle = "by Loshok",
+    Name = L.WindowName,
+    LoadingTitle = L.LoadingTitle,
+    LoadingSubtitle = L.LoadingSubtitle,
     ConfigurationSaving = {
         Enabled = true,
         FolderName = "FunPlace",
@@ -12,20 +105,42 @@ local Window = Rayfield:CreateWindow({
     KeySystem = false
 })
 
--- Табы
-local CombatTab = Window:CreateTab("Combat", 4483362458)
-local MovementTab = Window:CreateTab("Movement", 4483362458)
-local VisualsTab = Window:CreateTab("Visuals", 4483362458)
-local ESPTab = Window:CreateTab("ESP", 4483362458)
-local ExtraTab = Window:CreateTab("Дополнительно", 4483362458)
+local CombatTab   = Window:CreateTab(L.Combat,   4483362458)
+local MovementTab = Window:CreateTab(L.Movement, 4483362458)
+local VisualsTab  = Window:CreateTab(L.Visuals,  4483362458)
+local ESPTab      = Window:CreateTab(L.ESP,      4483362458)
+local ExtraTab    = Window:CreateTab(L.Extra,    4483362458)
 
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-local LocalPlayer = Players.LocalPlayer
-local Camera = workspace.CurrentCamera
+-- ==========================================
+--   ВЫБОР ЯЗЫКА (вкладка Дополнительно)
+-- ==========================================
 
--- Переменные цветов
+ExtraTab:CreateSection(L.Language)
+
+ExtraTab:CreateDropdown({
+    Name = L.LanguageSelect,
+    Options = {"Русский", "English"},
+    CurrentOption = (savedLang == "ru") and "Русский" or "English",
+    Callback = function(selected)
+        local newLang = (selected == "Русский") and "ru" or "en"
+        
+        Rayfield:SetConfiguration("SelectedLanguage", newLang)
+        
+        Rayfield:Notify({
+            Title = (newLang == "ru") and "Смена языка" or "Language Changed",
+            Content = (newLang == "ru") and "Меню перезапустится..." or "Menu will restart...",
+            Duration = 3
+        })
+        
+        task.wait(1.5)
+        Rayfield:Destroy()
+        
+        -- ТВОЯ РЕАЛЬНАЯ ССЫЛКА НА GITHUB
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/Lohoc228/Multi_skript/main/funmenu.lua"))()
+    end
+})
+
+-- Переменные цветов и остальные переменные
 local fovR, fovG, fovB = 0, 255, 100
 local chamsFillR, chamsFillG, chamsFillB = 255, 100, 100
 local chamsOutlineR, chamsOutlineG, chamsOutlineB = 255, 255, 0
@@ -34,7 +149,6 @@ local tracerR, tracerG, tracerB = 255, 0, 255
 local skeletonR, skeletonG, skeletonB = 0, 255, 255
 local infoR, infoG, infoB = 255, 255, 255
 
--- Другие переменные
 local chamsEnabled = false
 local chamsHighlights = {}
 
@@ -102,7 +216,7 @@ end
 RunService.RenderStepped:Connect(updateFOVCircle)
 Camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateFOVCircle)
 
--- Chams
+-- Chams (остальной код без изменений, только названия табов/секций переведены)
 local function createChams(plr)
     if plr == LocalPlayer or not plr.Character then return end
     local highlight = Instance.new("Highlight")
@@ -125,7 +239,7 @@ local function updateChams()
     end
 end
 
--- Drawing ESP
+-- Drawing ESP (без изменений)
 local function createDrawingESP(plr)
     if plr == LocalPlayer or not plr.Character then return end
     local draws = {}
@@ -326,24 +440,24 @@ local function startDrawingUpdate()
 end
 
 -- UI ESP
-ESPTab:CreateSection("Chams")
-ESPTab:CreateToggle({Name = "Chams", CurrentValue = false, Callback = function(val) chamsEnabled = val updateChams() end})
+ESPTab:CreateSection(L.Chams)
+ESPTab:CreateToggle({Name = L.Chams, CurrentValue = false, Callback = function(val) chamsEnabled = val updateChams() end})
 
 ESPTab:CreateSection("2D ESP")
-ESPTab:CreateToggle({Name = "Box", CurrentValue = false, Callback = function(val) boxEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
-ESPTab:CreateToggle({Name = "Tracers", CurrentValue = false, Callback = function(val) tracerEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
-ESPTab:CreateToggle({Name = "Skeleton", CurrentValue = false, Callback = function(val) skeletonEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
+ESPTab:CreateToggle({Name = L.Box, CurrentValue = false, Callback = function(val) boxEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
+ESPTab:CreateToggle({Name = L.Tracers, CurrentValue = false, Callback = function(val) tracerEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
+ESPTab:CreateToggle({Name = L.Skeleton, CurrentValue = false, Callback = function(val) skeletonEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
 
 ESPTab:CreateSection("Player Info")
-ESPTab:CreateToggle({Name = "Names", CurrentValue = false, Callback = function(val) nameEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
-ESPTab:CreateToggle({Name = "Health", CurrentValue = false, Callback = function(val) healthEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
-ESPTab:CreateToggle({Name = "Distance", CurrentValue = false, Callback = function(val) distanceEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
-ESPTab:CreateToggle({Name = "Held Item", CurrentValue = false, Callback = function(val) heldEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
+ESPTab:CreateToggle({Name = L.Names, CurrentValue = false, Callback = function(val) nameEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
+ESPTab:CreateToggle({Name = L.Health, CurrentValue = false, Callback = function(val) healthEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
+ESPTab:CreateToggle({Name = L.Distance, CurrentValue = false, Callback = function(val) distanceEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
+ESPTab:CreateToggle({Name = L.HeldItem, CurrentValue = false, Callback = function(val) heldEnabled = val if boxEnabled or tracerEnabled or skeletonEnabled or nameEnabled or healthEnabled or distanceEnabled or heldEnabled then startDrawingUpdate() end end})
 
 -- Visuals - Цвета
-VisualsTab:CreateSection("FOV Circle")
+VisualsTab:CreateSection(L.FOVCircle)
 VisualsTab:CreateColorPicker({
-    Name = "FOV Color",
+    Name = L.FOVCircle,
     Color = Color3.fromRGB(fovR, fovG, fovB),
     Flag = "FOVColor",
     Callback = function(Value)
@@ -354,9 +468,9 @@ VisualsTab:CreateColorPicker({
     end
 })
 
-VisualsTab:CreateSection("Chams")
+VisualsTab:CreateSection(L.Chams)
 VisualsTab:CreateColorPicker({
-    Name = "Fill Color",
+    Name = L.ChamsFill,
     Color = Color3.fromRGB(chamsFillR, chamsFillG, chamsFillB),
     Flag = "ChamsFill",
     Callback = function(Value)
@@ -367,7 +481,7 @@ VisualsTab:CreateColorPicker({
     end
 })
 VisualsTab:CreateColorPicker({
-    Name = "Outline Color",
+    Name = L.ChamsOutline,
     Color = Color3.fromRGB(chamsOutlineR, chamsOutlineG, chamsOutlineB),
     Flag = "ChamsOutline",
     Callback = function(Value)
@@ -378,9 +492,9 @@ VisualsTab:CreateColorPicker({
     end
 })
 
-VisualsTab:CreateSection("ESP Colors")
+VisualsTab:CreateSection(L.ESPColors)
 VisualsTab:CreateColorPicker({
-    Name = "Box",
+    Name = L.BoxColor,
     Color = Color3.fromRGB(boxR, boxG, boxB),
     Flag = "ESPBox",
     Callback = function(Value)
@@ -390,7 +504,7 @@ VisualsTab:CreateColorPicker({
     end
 })
 VisualsTab:CreateColorPicker({
-    Name = "Tracers",
+    Name = L.TracersColor,
     Color = Color3.fromRGB(tracerR, tracerG, tracerB),
     Flag = "ESPTracers",
     Callback = function(Value)
@@ -400,7 +514,7 @@ VisualsTab:CreateColorPicker({
     end
 })
 VisualsTab:CreateColorPicker({
-    Name = "Skeleton",
+    Name = L.SkeletonColor,
     Color = Color3.fromRGB(skeletonR, skeletonG, skeletonB),
     Flag = "ESPSkeleton",
     Callback = function(Value)
@@ -410,7 +524,7 @@ VisualsTab:CreateColorPicker({
     end
 })
 VisualsTab:CreateColorPicker({
-    Name = "Text Info (Name/HP/Dist/Held)",
+    Name = L.TextInfo,
     Color = Color3.fromRGB(infoR, infoG, infoB),
     Flag = "ESPText",
     Callback = function(Value)
@@ -421,18 +535,18 @@ VisualsTab:CreateColorPicker({
 })
 
 -- Combat
-CombatTab:CreateSection("Aimbot")
-CombatTab:CreateToggle({Name = "Aimbot", CurrentValue = false, Callback = function(val) aimbotEnabled = val updateFOVCircle() end})
-CombatTab:CreateToggle({Name = "Только враги", CurrentValue = true, Callback = function(val) targetEnemiesOnly = val end})
-CombatTab:CreateToggle({Name = "FOV круг", CurrentValue = true, Callback = function(val) fovCircleVisible = val updateFOVCircle() end})
-CombatTab:CreateSlider({Name = "Плавность (0 = мгновенно)", Range = {0,100}, Increment = 5, CurrentValue = 20, Callback = function(v) aimbotSmooth = v / 100 end})
-CombatTab:CreateSlider({Name = "FOV размер", Range = {10,180}, Increment = 5, CurrentValue = 30, Callback = function(v) 
+CombatTab:CreateSection(L.Aimbot)
+CombatTab:CreateToggle({Name = L.Aimbot, CurrentValue = false, Callback = function(val) aimbotEnabled = val updateFOVCircle() end})
+CombatTab:CreateToggle({Name = L.OnlyEnemies, CurrentValue = true, Callback = function(val) targetEnemiesOnly = val end})
+CombatTab:CreateToggle({Name = L.FOVCircleToggle, CurrentValue = true, Callback = function(val) fovCircleVisible = val updateFOVCircle() end})
+CombatTab:CreateSlider({Name = L.Smoothness, Range = {0,100}, Increment = 5, CurrentValue = 20, Callback = function(v) aimbotSmooth = v / 100 end})
+CombatTab:CreateSlider({Name = L.FOVSize, Range = {10,180}, Increment = 5, CurrentValue = 30, Callback = function(v) 
     aimbotFOV = v 
     updateFOVCircle() 
 end})
 
-CombatTab:CreateSection("Big Hitboxes")
-CombatTab:CreateToggle({Name = "Big Hitboxes", CurrentValue = false, Callback = function(val)
+CombatTab:CreateSection(L.BigHitboxes)
+CombatTab:CreateToggle({Name = L.BigHitboxes, CurrentValue = false, Callback = function(val)
     bigHitboxEnabled = val
     if val then
         if bigHitboxConnection then bigHitboxConnection:Disconnect() end
@@ -460,15 +574,15 @@ CombatTab:CreateToggle({Name = "Big Hitboxes", CurrentValue = false, Callback = 
         end
     end
 end})
-CombatTab:CreateSlider({Name = "Размер", Range = {10,100}, Increment = 5, CurrentValue = 50, Callback = function(v) bigHitboxSize = v end})
+CombatTab:CreateSlider({Name = L.BigHitboxesSize, Range = {10,100}, Increment = 5, CurrentValue = 50, Callback = function(v) bigHitboxSize = v end})
 
 -- Movement
-MovementTab:CreateSection("Скорость")
+MovementTab:CreateSection(L.WalkSpeed)
 
 local walkSpeedSlider
 
 walkSpeedSlider = MovementTab:CreateSlider({
-    Name = "WalkSpeed",
+    Name = L.WalkSpeed,
     Range = {16, 350},
     Increment = 1,
     Suffix = " studs/sec",
@@ -508,8 +622,8 @@ if LocalPlayer.Character then
     end
 end
 
-MovementTab:CreateSection("Noclip")
-MovementTab:CreateToggle({Name = "Noclip", CurrentValue = false, Callback = function(val)
+MovementTab:CreateSection(L.Noclip)
+MovementTab:CreateToggle({Name = L.Noclip, CurrentValue = false, Callback = function(val)
     noclipEnabled = val
     if val then
         if noclipConnection then noclipConnection:Disconnect() end
@@ -532,8 +646,8 @@ MovementTab:CreateToggle({Name = "Noclip", CurrentValue = false, Callback = func
     end
 end})
 
-MovementTab:CreateSection("Jump")
-MovementTab:CreateToggle({Name = "Infinite Jump", CurrentValue = false, Callback = function(val) infiniteJumpEnabled = val end})
+MovementTab:CreateSection(L.InfiniteJump)
+MovementTab:CreateToggle({Name = L.InfiniteJump, CurrentValue = false, Callback = function(val) infiniteJumpEnabled = val end})
 
 UserInputService.JumpRequest:Connect(function()
     if infiniteJumpEnabled and LocalPlayer.Character then
@@ -541,7 +655,7 @@ UserInputService.JumpRequest:Connect(function()
     end
 end)
 
--- Aimbot логика
+-- Aimbot логика (без изменений)
 local function getClosestEnemy()
     local closest = nil
     local smallestDist = math.huge
@@ -573,7 +687,7 @@ RunService.RenderStepped:Connect(function()
     end
 end)
 
--- ESP подключения
+-- ESP подключения (без изменений)
 local diedConnections = {}
 
 local function cleanupPlayerESP(plr)
@@ -639,7 +753,7 @@ for _, plr in pairs(Players:GetPlayers()) do
     plr.CharacterAdded:Connect(onCharacterAdded)
 end
 
--- Отключение скрипта
+-- Отключение скрипта (с переводом)
 local function disableScript()
     if updateESPConnection then updateESPConnection:Disconnect() end
     if noclipConnection then noclipConnection:Disconnect() end
@@ -668,20 +782,20 @@ local function disableScript()
     Rayfield:Destroy()
 
     game:GetService("StarterGui"):SetCore("SendNotification", {
-        Title = "Скрипт отключён",
-        Text = "Все функции остановлены.",
+        Title = (savedLang == "ru") and "Скрипт отключён" or "Script Disabled",
+        Text = (savedLang == "ru") and "Все функции остановлены." or "All functions stopped.",
         Duration = 8
     })
 end
 
 ExtraTab:CreateSection("Управление скриптом")
 ExtraTab:CreateButton({
-    Name = "Отключить скрипт ⚠️",
+    Name = L.DisableScript,
     Callback = disableScript
 })
 
 Rayfield:Notify({
-    Title = "FUN MENU",
-    Content = "Полностью восстановлен + цвета в Visuals",
-    Duration = 6
+    Title = L.WindowName,
+    Content = (savedLang == "ru") and "Меню загружено!" or "Menu loaded!",
+    Duration = 5
 })
